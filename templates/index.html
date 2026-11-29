@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Maison d'Iran — Tapis d'Orient</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Helvetica Neue', Arial, sans-serif; }
+        body { background: #ffffff; color: #111111; display: flex; flex-direction: column; min-height: 100vh; }
+
+        .top-banner {
+            background: #000; color: #fff; text-align: center; padding: 10px;
+            font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+        }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 48px; border-bottom: 1px solid #eee;
+            position: sticky; top: 0; background: #fff; z-index: 10;
+        }
+        .logo { font-weight: 900; font-size: 20px; letter-spacing: 1.5px; }
+        .btn-panier-header {
+            background: #111; color: #fff; border: none; padding: 10px 22px;
+            border-radius: 30px; font-weight: 600; cursor: pointer; font-size: 14px;
+            transition: transform 0.1s;
+        }
+        .btn-panier-header:hover { background: #333; transform: scale(1.02); }
+
+        .hero { text-align: center; padding: 70px 20px 50px 20px; background: #f5f5f5; }
+        .hero h1 { font-size: 52px; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 12px; text-transform: uppercase; }
+        .hero p { color: #555; font-size: 18px; margin-bottom: 24px; font-weight: 500; }
+
+        .recherche-container { max-width: 500px; margin: 0 auto; position: relative; }
+        .barre-recherche {
+            width: 100%; padding: 16px 20px 16px 48px; border-radius: 40px;
+            border: 1px solid #ddd; font-size: 15px; outline: none; background: #fff;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04); transition: all 0.2s;
+        }
+        .barre-recherche:focus { border-color: #111; box-shadow: 0 4px 25px rgba(0,0,0,0.08); }
+        .icone-recherche { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #888; font-size: 16px; pointer-events: none; }
+
+        .barre-outils {
+            max-width: 1200px; margin: 40px auto 10px auto; padding: 0 24px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+        }
+        .filtres-container { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-filtre {
+            background: #f4f4f4; border: none; padding: 10px 20px; border-radius: 30px;
+            font-size: 14px; font-weight: 600; cursor: pointer; color: #111; transition: all 0.2s;
+        }
+        .btn-filtre.actif, .btn-filtre:hover { background: #111; color: #fff; }
+
+        .select-tri {
+            padding: 10px 20px; border-radius: 30px; border: 1px solid #ddd;
+            background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; outline: none;
+        }
+
+        .catalogue {
+            max-width: 1200px; margin: 20px auto 60px auto; padding: 0 24px; flex: 1;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; width: 100%;
+        }
+        .carte {
+            background: #f7f7f7; border-radius: 16px; overflow: hidden;
+            cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .carte:hover { transform: translateY(-6px); box-shadow: 0 16px 32px rgba(0,0,0,0.08); }
+        .carte img { width: 100%; height: 350px; object-fit: cover; display: block; background: #e5e5e5; }
+        .carte-info { padding: 22px; display: flex; justify-content: space-between; align-items: center; }
+        .carte-info h3 { font-size: 18px; font-weight: 800; text-transform: uppercase; }
+        .carte-info span { font-size: 14px; color: #666; font-weight: 600; }
+
+        .btn {
+            background: #111; color: #fff; padding: 16px 30px; border-radius: 40px;
+            text-decoration: none; font-weight: 700; display: inline-block; border: none; cursor: pointer;
+            text-align: center; font-size: 15px; width: 100%; text-transform: uppercase; letter-spacing: 0.5px;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #333; }
+
+        .modale-fond {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+            justify-content: center; align-items: center; padding: 20px; z-index: 100; backdrop-filter: blur(4px);
+        }
+        .modale {
+            background: #fff; border-radius: 20px; max-width: 850px; width: 100%;
+            display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; position: relative;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+        }
+        .modale-gauche { display: flex; flex-direction: column; background: #f9f9f9; }
+        .modale-img-principale { width: 100%; height: 320px; object-fit: cover; background: #e5e5e5; }
+        .miniatures-container { display: flex; gap: 10px; padding: 15px; overflow-x: auto; background: #f0f0f0; }
+        .miniature {
+            width: 60px; height: 60px; object-fit: cover; border-radius: 8px; cursor: pointer;
+            border: 2px solid transparent; transition: border-color 0.2s;
+        }
+        .miniature:hover, .miniature.active { border-color: #111; }
+
+        .modale-contenu { padding: 35px; display: flex; flex-direction: column; justify-content: space-between; }
+        .fermer {
+            position: absolute; top: 16px; right: 20px; font-size: 28px;
+            background: none; border: none; cursor: pointer; color: #111; font-weight: 300; z-index: 10;
+        }
+        .modale h2 { font-size: 24px; font-weight: 900; text-transform: uppercase; }
+        .prix { font-size: 24px; font-weight: 900; margin: 8px 0; }
+        .details { list-style: none; margin: 12px 0; font-size: 13px; color: #444; line-height: 1.7; }
+        .desc { font-size: 13px; color: #555; line-height: 1.5; margin-bottom: 20px; }
+
+        .panier-fond {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            justify-content: flex-end; z-index: 200; backdrop-filter: blur(3px);
+        }
+        .panier-tiroir {
+            background: #fff; width: 100%; max-width: 420px; height: 100%;
+            padding: 30px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto;
+        }
+        .panier-entete { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 16px; }
+        .panier-entete h2 { font-weight: 900; text-transform: uppercase; font-size: 20px; }
+        .panier-liste { flex: 1; overflow-y: auto; margin: 20px 0; max-height: 180px; }
+        .panier-article {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px;
+        }
+        .supprimer-btn { background: none; border: none; color: #888; cursor: pointer; font-size: 13px; text-decoration: underline; }
+        .panier-pied { border-top: 1px solid #eee; padding-top: 20px; }
+        .total-ligne { display: flex; justify-content: space-between; font-size: 18px; font-weight: 900; margin-bottom: 16px; text-transform: uppercase; }
+
+        .form-groupe { margin-bottom: 12px; }
+        .form-groupe label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #444; text-transform: uppercase; }
+        .form-groupe input, .form-groupe textarea {
+            width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none;
+        }
+        .form-groupe input:focus, .form-groupe textarea:focus { border-color: #111; }
+        .form-groupe textarea { resize: none; height: 60px; }
+
+        .cookies-banniere {
+            position: fixed; bottom: 0; left: 0; right: 0; background: #111; color: #fff;
+            padding: 20px 30px; display: flex; justify-content: space-between; align-items: center;
+            z-index: 999; box-shadow: 0 -10px 30px rgba(0,0,0,0.2); gap: 20px; flex-wrap: wrap;
+        }
+        .cookies-banniere p { font-size: 13px; color: #ccc; max-width: 800px; line-height: 1.5; }
+        .cookies-btn {
+            background: #fff; color: #111; border: none; padding: 10px 24px; border-radius: 30px;
+            font-weight: 700; font-size: 13px; cursor: pointer; text-transform: uppercase; transition: background 0.2s;
+        }
+        .cookies-btn:hover { background: #e0e0e0; }
+
+        footer {
+            background: #111; color: #888; padding: 50px 24px; text-align: center; margin-top: auto; font-size: 13px;
+        }
+        footer p { margin-bottom: 8px; color: #fff; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+
+        @media (max-width: 700px) { .modale { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div class="top-banner">
+        ✨ Livraison express & sécurisée offerte sur toute la collection persane ✨
+    </div>
+
+    <header>
+        <div class="logo">LA MAISON D'IRAN</div>
+        <button class="btn-panier-header" onclick="ouvrirPanier()">Panier (<span id="compteur-panier">0</span>)</button>
+    </header>
+
+    <section class="hero">
+        <h1>L'ART DU TISSAGE. RÉINVENTÉ.</h1>
+        <p>Tapis d'Orient authentiques noués à la main.</p>
+        
+        <div class="recherche-container">
+            <span class="icone-recherche">🔍</span>
+            <input type="text" id="champRecherche" class="barre-recherche" placeholder="Rechercher un modèle, une ville, une matière..." oninput="mettreAJourCatalogue()">
+        </div>
+    </section>
+
+    <div class="barre-outils">
+        <div class="filtres-container">
+            <button class="btn-filtre actif" onclick="changerFiltre('tous', this)">Tous</button>
+            <button class="btn-filtre" onclick="changerFiltre('Laine', this)">Laine & Soie</button>
+            <button class="btn-filtre" onclick="changerFiltre('Kilim', this)">Kilim</button>
+        </div>
+        
+        <select id="selectTri" class="select-tri" onchange="mettreAJourCatalogue()">
+            <option value="defaut">Trier par : Recommandés</option>
+            <option value="croissant">Prix : Moins cher au plus cher</option>
+            <option value="decroissant">Prix : Plus cher au moins cher</option>
+        </select>
+    </div>
+
+    <section id="collection" class="catalogue">
+        {% for item in tapis %}
+        <div class="carte" 
+             data-nom="{{ item.nom | lower }}" 
+             data-origine="{{ item.origine | lower }}" 
+             data-matiere="{{ item.matiere | lower }}" 
+             data-prix="{{ item.prix_nombre }}" 
+             onclick='ouvrirFiche({{ item | tojson | safe }})'>
+            <img src="{{ item.images[0] }}" alt="{{ item.nom }}">
+            <div class="carte-info">
+                <div>
+                    <h3>{{ item.nom }}</h3>
+                    <span>{{ item.origine }}</span>
+                </div>
+                <span>{{ item.prix }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+
+    <div id="modaleFond" class="modale-fond" onclick="fermerFiche(event)">
+        <div class="modale">
+            <button class="fermer" onclick="fermerDirect()">×</button>
+            
+            <div class="modale-gauche">
+                <img id="m-img-principale" class="modale-img-principale" src="" alt="">
+                <div id="m-miniatures" class="miniatures-container"></div>
+            </div>
+
+            <div class="modale-contenu">
+                <div>
+                    <h2 id="m-nom"></h2>
+                    <div class="prix" id="m-prix"></div>
+                    <ul class="details">
+                        <li><strong>Origine :</strong> <span id="m-origine"></span></li>
+                        <li><strong>Matière :</strong> <span id="m-matiere"></span></li>
+                        <li><strong>Dimensions :</strong> <span id="m-dimensions"></span></li>
+                        <li><strong>Finesse :</strong> <span id="m-noeuds"></span></li>
+                    </ul>
+                    <p class="desc" id="m-desc"></p>
+                </div>
+                <button class="btn" onclick="ajouterAuPanier()">Ajouter au panier</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="panierFond" class="panier-fond" onclick="fermerPanierFond(event)">
+        <div class="panier-tiroir">
+            <div>
+                <div class="panier-entete">
+                    <h2>Récapitulatif Panier</h2>
+                    <button style="background:none;border:none;font-size:24px;cursor:pointer;" onclick="fermerPanier()">×</button>
+                </div>
+                <div id="panier-liste" class="panier-liste">
+                    <p style="color:#777;">Votre panier est vide.</p>
+                </div>
+            </div>
+
+            <div class="panier-pied">
+                <div class="total-ligne">
+                    <span>Total</span>
+                    <span id="panier-total">0 €</span>
+                </div>
+
+                <div id="section-formulaire" style="display:none; margin-bottom: 15px;">
+                    <h3 style="font-size: 13px; font-weight: 800; margin-bottom: 10px; border-top: 1px solid #eee; padding-top: 12px; text-transform: uppercase;">Adresse de livraison</h3>
+                    <div class="form-groupe">
+                        <label>Nom complet</label>
+                        <input type="text" id="nom-client" placeholder="Ex: Jean Dupont">
+                    </div>
+                    <div class="form-groupe">
+                        <label>E-mail</label>
+                        <input type="email" id="email-client" placeholder="jean.dupont@exemple.fr">
+                    </div>
+                    <div class="form-groupe">
+                        <label>Adresse postale</label>
+                        <textarea id="adresse-client" placeholder="12 rue de la Paix, 75001 Paris"></textarea>
+                    </div>
+                </div>
+
+                <button id="btn-action" class="btn" onclick="gererClicBouton()">Commander</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="banniereCookies" class="cookies-banniere">
+        <p>Nous utilisons des cookies pour améliorer votre expérience sur La Maison d'Iran, analyser notre trafic et sécuriser vos commandes. En continuant, vous acceptez notre politique de confidentialité.</p>
+        <button class="cookies-btn" onclick="accepterCookies()">Tout accepter</button>
+    </div>
+
+    <footer>
+        <p>La Maison d'Iran</p>
+        <span>L'excellence du tapis persan fait main.</span>
+        <p style="margin-top: 20px; font-size: 11px; color: #555;">© 2026 La Maison d'Iran — Tous droits réservés.</p>
+    </footer>
+
+    <script>
+        let produitActuel = null;
+        let panier = [];
+        let etapeFormulaire = false;
+        let categorieActuelle = 'tous';
+
+        function accepterCookies() {
+            localStorage.setItem('cookiesAcceptes', 'oui');
+            document.getElementById('banniereCookies').style.display = 'none';
+        }
+        window.onload = function() {
+            if (localStorage.getItem('cookiesAcceptes') === 'oui') {
+                document.getElementById('banniereCookies').style.display = 'none';
+            }
+        };
+
+        function ouvrirFiche(item) {
+            produitActuel = { nom: item.nom, prix: item.prix };
+            document.getElementById('m-nom').textContent = item.nom;
+            document.getElementById('m-prix').textContent = item.prix;
+            document.getElementById('m-origine').textContent = item.origine;
+            document.getElementById('m-matiere').textContent = item.matiere;
+            document.getElementById('m-dimensions').textContent = item.dimensions;
+            document.getElementById('m-noeuds').textContent = item.noeuds;
+            document.getElementById('m-desc').textContent = item.description;
+
+            const imgPrincipale = document.getElementById('m-img-principale');
+            const conteneurMiniatures = document.getElementById('m-miniatures');
+            conteneurMiniatures.innerHTML = '';
+
+            if (item.images && item.images.length > 0) {
+                imgPrincipale.src = item.images[0];
+                item.images.forEach((url, index) => {
+                    const thumb = document.createElement('img');
+                    thumb.src = url;
+                    thumb.className = 'miniature' + (index === 0 ? ' active' : '');
+                    thumb.onclick = function() {
+                        imgPrincipale.src = url;
+                        document.querySelectorAll('.miniature').forEach(m => m.classList.remove('active'));
+                        thumb.classList.add('active');
+                    };
+                    conteneurMiniatures.appendChild(thumb);
+                });
+            }
+
+            document.getElementById('modaleFond').style.display = 'flex';
+        }
+
+        function fermerDirect() { document.getElementById('modaleFond').style.display = 'none'; }
+        function fermerFiche(e) { if (e.target.id === 'modaleFond') fermerDirect(); }
+
+        function ajouterAuPanier() {
+            if (!produitActuel) return;
+            const prixNombre = parseInt(produitActuel.prix.replace(/\s+/g, '').replace('€', ''), 10);
+            panier.push({ nom: produitActuel.nom, prixTexte: produitActuel.prix, prix: prixNombre });
+            mettreAJourPanier();
+            fermerDirect();
+            ouvrirPanier();
+        }
+
+        function retirerDuPanier(index) {
+            panier.splice(index, 1);
+            if (panier.length === 0) reinitialiserFormulaire();
+            mettreAJourPanier();
+        }
+
+        function mettreAJourPanier() {
+            document.getElementById('compteur-panier').textContent = panier.length;
+            const liste = document.getElementById('panier-liste');
+            if (panier.length === 0) {
+                liste.innerHTML = '<p style="color:#777;">Votre panier est vide.</p>';
+                document.getElementById('panier-total').textContent = '0 €';
+                return;
+            }
+            let total = 0;
+            liste.innerHTML = panier.map((item, i) => {
+                total += item.prix;
+                return `<div class="panier-article">
+                    <div>
+                        <strong>${item.nom}</strong><br>
+                        <span style="color:#555;font-size:13px;">${item.prixTexte}</span>
+                    </div>
+                    <button class="supprimer-btn" onclick="retirerDuPanier(${i})">Retirer</button>
+                </div>`;
+            }).join('');
+            document.getElementById('panier-total').textContent = total.toLocaleString('fr-FR') + ' €';
+        }
+
+        function ouvrirPanier() { document.getElementById('panierFond').style.display = 'flex'; }
+        function fermerPanier() { document.getElementById('panierFond').style.display = 'none'; }
+        function fermerPanierFond(e) { if (e.target.id === 'panierFond') fermerPanier(); }
+
+        function changerFiltre(categorie, bouton) {
+            document.querySelectorAll('.btn-filtre').forEach(btn => btn.classList.remove('actif'));
+            bouton.classList.add('actif');
+            categorieActuelle = categorie;
+            mettreAJourCatalogue();
+        }
+
+        function mettreAJourCatalogue() {
+            const texteRecherche = document.getElementById('champRecherche').value.toLowerCase().trim();
+            const typeTri = document.getElementById('selectTri').value;
+            const catalogue = document.getElementById('collection');
+            const cartes = Array.from(catalogue.getElementsByClassName('carte'));
+
+            cartes.forEach(carte => {
+                const nom = carte.getAttribute('data-nom');
+                const origine = carte.getAttribute('data-origine');
+                const matiere = carte.getAttribute('data-matiere');
+
+                const correspondCategorie = (categorieActuelle === 'tous' || matiere.includes(categorieActuelle.toLowerCase()));
+                const correspondRecherche = (nom.includes(texteRecherche) || origine.includes(texteRecherche) || matiere.includes(texteRecherche));
+
+                if (correspondCategorie && correspondRecherche) {
+                    carte.style.display = 'block';
+                } else {
+                    carte.style.display = 'none';
+                }
+            });
+
+            cartes.sort((a, b) => {
+                const prixA = parseInt(a.getAttribute('data-prix'), 10);
+                const prixB = parseInt(b.getAttribute('data-prix'), 10);
+                if (typeTri === 'croissant') return prixA - prixB;
+                if (typeTri === 'decroissant') return prixB - prixA;
+                return 0;
+            });
+
+            cartes.forEach(carte => catalogue.appendChild(carte));
+        }
+
+        function gererClicBouton() {
+            if (panier.length === 0) {
+                alert("Votre panier est vide !");
+                return;
+            }
+            
+            const formSection = document.getElementById('section-formulaire');
+            const btnAction = document.getElementById('btn-action');
+
+            if (!etapeFormulaire) {
+                formSection.style.display = 'block';
+                btnAction.textContent = "Confirmer la commande";
+                etapeFormulaire = true;
+            } else {
+                const nom = document.getElementById('nom-client').value.trim();
+                const email = document.getElementById('email-client').value.trim();
+                const adresse = document.getElementById('adresse-client').value.trim();
+
+                if (!nom || !email || !adresse) {
+                    alert("Veuillez remplir tous les champs de livraison !");
+                    return;
+                }
+
+                alert("Merci " + nom + " ! Votre commande a bien été validée.");
+                panier = [];
+                reinitialiserFormulaire();
+                mettreAJourPanier();
+                fermerPanier();
+            }
+        }
+
+        function reinitialiserFormulaire() {
+            etapeFormulaire = false;
+            document.getElementById('section-formulaire').style.display = 'none';
+            document.getElementById('btn-action').textContent = "Commander";
+            document.getElementById('nom-client').value = '';
+            document.getElementById('email-client').value = '';
+            document.getElementById('adresse-client').value = '';
+        }
+    </script>
+
+</body>
+</html>
